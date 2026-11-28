@@ -1,0 +1,908 @@
+/* ==========================================================================
+   LÊ HOÀI NAM — PERSONAL BENTO PORTFOLIO
+   Phong cách: Modern Dark/Light Mode + Bento Grid + Glassmorphism
+   ========================================================================== */
+
+:root,
+[data-theme="dark"] {
+  --bg-base: #060913;
+  --bg-elevated: #0d1324;
+  --bg-grid-line: rgba(148, 163, 184, 0.045);
+
+  /* Glassmorphism Surface */
+  --card-bg: rgba(15, 23, 42, 0.56);
+  --card-bg-hover: rgba(20, 30, 54, 0.72);
+  --card-inner-bg: rgba(255, 255, 255, 0.035);
+  --card-inner-hover: rgba(255, 255, 255, 0.075);
+  --card-border: rgba(255, 255, 255, 0.085);
+  --card-shadow: 0 20px 45px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+
+  /* Typography */
+  --text-primary: #f8fafc;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+
+  /* Accents & Spotlight Glow */
+  --accent-primary: #6366f1;
+  --accent-secondary: #22d3ee;
+  --accent-tertiary: #c084fc;
+  --spotlight-ambient: rgba(99, 102, 241, 0.13);
+  --spotlight-ambient-2: rgba(34, 211, 238, 0.07);
+  --spotlight-surface: rgba(129, 140, 248, 0.13);
+  --spotlight-border-1: rgba(129, 140, 248, 0.85);
+  --spotlight-border-2: rgba(34, 211, 238, 0.65);
+
+  /* Navbar & Badges */
+  --nav-bg: rgba(10, 15, 29, 0.68);
+  --chip-bg: rgba(255, 255, 255, 0.05);
+  --chip-border: rgba(255, 255, 255, 0.09);
+  --aurora-opacity: 0.24;
+  --scrollbar-thumb: rgba(148, 163, 184, 0.25);
+}
+
+[data-theme="light"] {
+  --bg-base: #eef2f9;
+  --bg-elevated: #ffffff;
+  --bg-grid-line: rgba(15, 23, 42, 0.04);
+
+  /* Glassmorphism Surface (Light Frosted Pearl) */
+  --card-bg: rgba(255, 255, 255, 0.68);
+  --card-bg-hover: rgba(255, 255, 255, 0.86);
+  --card-inner-bg: rgba(15, 23, 42, 0.035);
+  --card-inner-hover: rgba(99, 102, 241, 0.08);
+  --card-border: rgba(15, 23, 42, 0.085);
+  --card-shadow: 0 18px 40px -15px rgba(15, 23, 42, 0.1), inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
+
+  /* Typography */
+  --text-primary: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+
+  /* Accents & Spotlight Glow */
+  --accent-primary: #4f46e5;
+  --accent-secondary: #0891b2;
+  --accent-tertiary: #9333ea;
+  --spotlight-ambient: rgba(79, 70, 229, 0.11);
+  --spotlight-ambient-2: rgba(14, 165, 233, 0.07);
+  --spotlight-surface: rgba(99, 102, 241, 0.09);
+  --spotlight-border-1: rgba(79, 70, 229, 0.72);
+  --spotlight-border-2: rgba(8, 145, 178, 0.55);
+
+  /* Navbar & Badges */
+  --nav-bg: rgba(255, 255, 255, 0.75);
+  --chip-bg: rgba(15, 23, 42, 0.045);
+  --chip-border: rgba(15, 23, 42, 0.09);
+  --aurora-opacity: 0.36;
+  --scrollbar-thumb: rgba(71, 85, 105, 0.3);
+}
+
+/* Base Reset & Smooth Theme Transitions */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button:focus:not(:focus-visible),
+a:focus:not(:focus-visible) {
+  outline: none;
+}
+
+button:focus-visible,
+a:focus-visible {
+  outline: 2px solid var(--accent-secondary);
+  outline-offset: 2px;
+}
+
+html {
+  scroll-behavior: smooth;
+  font-family: 'Be Vietnam Pro', 'PingFang SC', 'Microsoft YaHei', 'Noto Sans SC', system-ui, -apple-system, sans-serif;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg-base);
+  color: var(--text-primary);
+  overflow-x: hidden;
+  transition: background-color 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Custom Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--scrollbar-thumb);
+  border-radius: 999px;
+}
+
+/* ==========================================================================
+   AMBIENT BACKGROUND: GRID + AURORA BLOBS + GLOBAL CURSOR SPOTLIGHT
+   ========================================================================== */
+.bg-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.bg-grid-pattern {
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(to right, var(--bg-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--bg-grid-line) 1px, transparent 1px);
+  background-size: 44px 44px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 45%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 35%, #000 45%, transparent 100%);
+}
+
+.aurora-blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(120px);
+  opacity: var(--aurora-opacity);
+  transition: opacity 0.5s ease;
+  will-change: transform;
+}
+
+.aurora-1 {
+  width: 480px;
+  height: 480px;
+  top: -120px;
+  left: -80px;
+  background: radial-gradient(circle, #6366f1 0%, transparent 70%);
+  animation: floatAurora 18s ease-in-out infinite alternate;
+}
+
+.aurora-2 {
+  width: 440px;
+  height: 440px;
+  top: 22%;
+  right: -100px;
+  background: radial-gradient(circle, #06b6d4 0%, transparent 70%);
+  animation: floatAurora 22s ease-in-out infinite alternate-reverse;
+}
+
+.aurora-3 {
+  width: 520px;
+  height: 520px;
+  bottom: -160px;
+  left: 28%;
+  background: radial-gradient(circle, #a855f7 0%, transparent 70%);
+  animation: floatAurora 25s ease-in-out infinite alternate;
+}
+
+@keyframes floatAurora {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(35px, -28px, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-25px, 32px, 0) scale(0.95);
+  }
+}
+
+/* Global Cursor Ambient Spotlight (Animation #1 - Background Layer) */
+#cursor-spotlight {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(
+    680px circle at var(--cursor-x, 50vw) var(--cursor-y, 35vh),
+    var(--spotlight-ambient),
+    var(--spotlight-ambient-2) 38%,
+    transparent 72%
+  );
+  transition: opacity 0.4s ease;
+}
+
+/* ==========================================================================
+   FLOATING GLASS NAVBAR & THEME TOGGLE (Animation #5)
+   ========================================================================== */
+.glass-navbar {
+  background: var(--nav-bg);
+  backdrop-filter: blur(20px) saturate(170%);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 10px 30px -10px rgba(0, 0, 0, 0.25);
+  transition: background-color 0.4s ease, border-color 0.4s ease, box-shadow 0.4s ease;
+}
+
+.theme-toggle-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.theme-toggle-btn:hover {
+  background: var(--card-inner-hover);
+  transform: translateY(-1px);
+  border-color: var(--accent-primary);
+}
+
+.theme-icon-wrap {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.theme-icon-sun,
+.theme-icon-moon {
+  position: absolute;
+  inset: 0;
+  transition: transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
+}
+
+[data-theme="dark"] .theme-icon-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.4);
+}
+[data-theme="dark"] .theme-icon-moon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+[data-theme="light"] .theme-icon-sun {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+  color: #f59e0b;
+}
+[data-theme="light"] .theme-icon-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.4);
+}
+
+/* ==========================================================================
+   SCROLL REVEAL: FADE-IN / SLIDE-UP (Animation #4)
+   Separated on .bento-item so it never conflicts with 3D Tilt on .bento-card!
+   ========================================================================== */
+.bento-item {
+  opacity: 0;
+  transform: translate3d(0, 34px, 0) scale(0.985);
+  transition:
+    opacity 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms);
+  will-change: opacity, transform;
+}
+
+.bento-item.is-visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+}
+
+/* ==========================================================================
+   BENTO CARD: GLASSMORPHISM + SPOTLIGHT BORDER + 3D TILT (Animations #1 & #2)
+   ========================================================================== */
+.bento-card {
+  --mouse-x: -500px;
+  --mouse-y: -500px;
+  position: relative;
+  height: 100%;
+  border-radius: 1.6rem;
+  background: var(--card-bg);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--card-border);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.bento-card.is-tilting {
+  transition:
+    background-color 0.35s ease,
+    border-color 0.35s ease,
+    box-shadow 0.35s ease,
+    transform 0.08s linear;
+}
+
+.bento-card:hover {
+  background: var(--card-bg-hover);
+}
+
+/* Layer 1: Inner Glass Surface Radial Spotlight */
+.bento-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0;
+  background: radial-gradient(
+    480px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-surface),
+    transparent 68%
+  );
+  transition: opacity 0.35s ease;
+}
+
+.bento-card:hover::before {
+  opacity: 1;
+}
+
+/* Layer 2: Multi-Card Glowing Border Spotlight (illuminates even nearby cards!) */
+.bento-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  pointer-events: none;
+  z-index: 2;
+  background: radial-gradient(
+    340px circle at var(--mouse-x) var(--mouse-y),
+    var(--spotlight-border-1),
+    var(--spotlight-border-2) 45%,
+    transparent 78%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  opacity: var(--spotlight-active, 0);
+  transition: opacity 0.35s ease;
+}
+
+.card-content {
+  position: relative;
+  z-index: 3;
+  height: 100%;
+}
+
+/* ==========================================================================
+   HERO CARD: AVATAR, STATUS PILL & TYPING CURSOR (Animation #3)
+   ========================================================================== */
+.avatar-ring {
+  position: relative;
+  padding: 3px;
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, #6366f1, #22d3ee, #c084fc);
+  box-shadow: 0 12px 30px -8px rgba(99, 102, 241, 0.45);
+}
+
+.avatar-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 35%;
+  border-radius: calc(1.5rem - 3px);
+  background: #1e293b;
+}
+
+.name-gradient {
+  background: linear-gradient(120deg, var(--text-primary) 25%, var(--accent-primary) 68%, var(--accent-secondary) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--text-primary);
+  cursor: pointer;
+  user-select: none;
+  transition: all 0.25s ease;
+}
+
+.status-badge:hover {
+  background: var(--card-inner-hover);
+  border-color: var(--accent-secondary);
+  transform: translateY(-1px);
+}
+
+.status-dot {
+  position: relative;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: var(--status-color, #10b981);
+}
+
+.status-dot::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background-color: var(--status-color, #10b981);
+  opacity: 0.45;
+  animation: pulseDot 2s cubic-bezier(0, 0, 0.2, 1) infinite;
+}
+
+@keyframes pulseDot {
+  0% {
+    transform: scale(0.8);
+    opacity: 0.65;
+  }
+  70%, 100% {
+    transform: scale(2.1);
+    opacity: 0;
+  }
+}
+
+/* Typing Cursor */
+.typing-cursor {
+  display: inline-block;
+  width: 2.5px;
+  height: 1.15em;
+  margin-left: 3px;
+  vertical-align: text-bottom;
+  background: linear-gradient(to bottom, var(--accent-primary), var(--accent-secondary));
+  border-radius: 2px;
+  animation: blinkCaret 0.85s step-end infinite;
+}
+
+@keyframes blinkCaret {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* ==========================================================================
+   HOBBIES TAGS / CHIPS
+   ========================================================================== */
+.hobby-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 0.95rem;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hobby-tag:hover,
+.hobby-tag.active {
+  background: var(--card-inner-hover);
+  border-color: var(--hobby-accent, var(--accent-primary));
+  transform: translateY(-3px);
+  box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.28);
+}
+
+.hobby-icon {
+  font-size: 1.05rem;
+  line-height: 1;
+  transition: transform 0.25s ease;
+}
+
+.hobby-tag:hover .hobby-icon,
+.hobby-tag.active .hobby-icon {
+  transform: scale(1.2) rotate(-6deg);
+}
+
+/* ==========================================================================
+   MINI MUSIC PLAYER, PLAYLIST, VOLUME SLIDER & DANCING SOUNDWAVE
+   ========================================================================== */
+.yt-hidden-player {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  clip-path: inset(50%);
+  pointer-events: none;
+  overflow: hidden;
+  z-index: -20;
+}
+
+.album-art-wrapper {
+  position: relative;
+  width: 68px;
+  height: 68px;
+  flex-shrink: 0;
+}
+
+.vinyl-disc {
+  position: absolute;
+  top: 4px;
+  right: -12px;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at center, #6366f1 0%, #6366f1 16%, #111827 17%, #1f2937 35%, #0f172a 52%, #374151 54%, #111827 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  transition: right 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+  animation: spinVinyl 7s linear infinite;
+  animation-play-state: paused;
+}
+
+.music-playing .vinyl-disc {
+  right: -21px;
+  animation-play-state: running;
+}
+
+@keyframes spinVinyl {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.album-cover-img {
+  position: relative;
+  z-index: 2;
+  width: 68px;
+  height: 68px;
+  border-radius: 0.95rem;
+  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  box-shadow: 0 10px 24px -6px rgba(0, 0, 0, 0.5);
+}
+
+/* Dancing Soundwave Bars — Chỉ nhảy khi có class .music-playing */
+.soundwave {
+  display: flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 24px;
+}
+
+.soundwave-bar {
+  width: 3px;
+  height: 20%;
+  border-radius: 999px;
+  background: linear-gradient(to top, var(--accent-primary), var(--accent-secondary));
+  transition: height 0.28s ease, opacity 0.28s ease;
+  opacity: 0.4;
+}
+
+.music-playing .soundwave-bar {
+  opacity: 1;
+  animation: danceWave var(--wave-speed, 0.9s) ease-in-out infinite alternate;
+  animation-delay: var(--wave-delay, 0s);
+}
+
+@keyframes danceWave {
+  0% {
+    height: 18%;
+  }
+  35% {
+    height: 88%;
+  }
+  65% {
+    height: 40%;
+  }
+  100% {
+    height: 100%;
+  }
+}
+
+.music-progress-track {
+  position: relative;
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--chip-bg);
+  border: 1px solid var(--chip-border);
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.music-progress-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+  transition: width 0.22s linear;
+}
+
+.play-btn-main {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.55);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease;
+}
+
+.play-btn-main:hover {
+  transform: scale(1.08);
+  box-shadow: 0 12px 26px -4px rgba(34, 211, 238, 0.6);
+}
+
+.play-btn-main:active {
+  transform: scale(0.95);
+}
+
+/* Custom Volume Range Slider */
+.volume-slider {
+  --vol-pct: 80%;
+  -webkit-appearance: none;
+  appearance: none;
+  width: 78px;
+  height: 5px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    var(--accent-secondary) 0%,
+    var(--accent-primary) var(--vol-pct),
+    var(--chip-border) var(--vol-pct),
+    var(--chip-border) 100%
+  );
+  cursor: pointer;
+  outline: none;
+}
+
+.volume-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55);
+  transition: transform 0.18s ease;
+}
+
+.volume-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+.volume-slider::-moz-range-thumb {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 2px solid var(--accent-primary);
+  box-shadow: 0 2px 8px rgba(99, 102, 241, 0.55);
+  transition: transform 0.18s ease;
+}
+
+/* Compact Playlist List */
+.playlist-scroll {
+  max-height: 196px;
+  overflow-y: auto;
+  padding-right: 2px;
+}
+
+.playlist-scroll::-webkit-scrollbar {
+  width: 4px;
+}
+
+.playlist-item {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.42rem 0.6rem;
+  border-radius: 0.75rem;
+  background: transparent;
+  border: 1px solid transparent;
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.playlist-item:hover {
+  background: var(--card-inner-hover);
+  border-color: var(--chip-border);
+}
+
+.playlist-item.active {
+  background: linear-gradient(90deg, rgba(99, 102, 241, 0.18), rgba(34, 211, 238, 0.08));
+  border-color: rgba(129, 140, 248, 0.45);
+}
+
+.playlist-index-badge {
+  width: 22px;
+  height: 22px;
+  border-radius: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  background: var(--chip-bg);
+  color: var(--text-muted);
+  transition: all 0.2s ease;
+}
+
+.playlist-item.active .playlist-index-badge {
+  background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+  color: #ffffff;
+  box-shadow: 0 4px 10px -2px rgba(99, 102, 241, 0.5);
+}
+
+.mini-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 1.5px;
+  height: 10px;
+}
+
+.mini-eq span {
+  width: 2px;
+  height: 35%;
+  background: #ffffff;
+  border-radius: 99px;
+}
+
+.music-playing .playlist-item.active .mini-eq span:nth-child(1) {
+  animation: danceWave 0.65s ease-in-out infinite alternate;
+}
+.music-playing .playlist-item.active .mini-eq span:nth-child(2) {
+  animation: danceWave 0.85s ease-in-out 0.15s infinite alternate;
+}
+.music-playing .playlist-item.active .mini-eq span:nth-child(3) {
+  animation: danceWave 0.72s ease-in-out 0.28s infinite alternate;
+}
+
+/* ==========================================================================
+   SOCIAL LINKS BUTTONS
+   ========================================================================== */
+.social-tile {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.85rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 1.15rem;
+  background: var(--card-inner-bg);
+  border: 1px solid var(--chip-border);
+  color: var(--text-primary);
+  text-decoration: none;
+  transition: all 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  overflow: hidden;
+}
+
+.social-tile::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(120deg, var(--social-glow, rgba(99, 102, 241, 0.16)), transparent 75%);
+  opacity: 0;
+  transition: opacity 0.28s ease;
+}
+
+.social-tile:hover {
+  transform: translateY(-3px);
+  border-color: var(--social-border, var(--accent-primary));
+  box-shadow: 0 12px 26px -10px var(--social-shadow, rgba(99, 102, 241, 0.35));
+}
+
+.social-tile:hover::before {
+  opacity: 1;
+}
+
+.social-icon-box {
+  position: relative;
+  z-index: 1;
+  width: 44px;
+  height: 44px;
+  border-radius: 0.85rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  color: #ffffff;
+  background: var(--social-bg);
+  box-shadow: 0 6px 16px -4px var(--social-shadow, rgba(0, 0, 0, 0.3));
+  transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.social-tile:hover .social-icon-box {
+  transform: scale(1.1) rotate(-4deg);
+}
+
+.social-arrow {
+  position: relative;
+  z-index: 1;
+  color: var(--text-muted);
+  transition: transform 0.28s ease, color 0.28s ease;
+}
+
+.social-tile:hover .social-arrow {
+  transform: translate(3px, -3px);
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   TOAST NOTIFICATION & FLOATING EMOJI SPARKLES
+   ========================================================================== */
+.toast-banner {
+  position: fixed;
+  bottom: 1.5rem;
+  right: 1.5rem;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.75rem 1.15rem;
+  border-radius: 1rem;
+  background: var(--nav-bg);
+  backdrop-filter: blur(18px);
+  border: 1px solid var(--accent-primary);
+  color: var(--text-primary);
+  font-size: 0.86rem;
+  font-weight: 500;
+  box-shadow: 0 16px 36px -8px rgba(0, 0, 0, 0.45);
+  transform: translate3d(0, 24px, 0);
+  opacity: 0;
+  pointer-events: none;
+  transition: all 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.toast-banner.show {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+}
+
+/* Mobile & Reduced Motion Safeguards */
+@media (max-width: 767px) {
+  .bento-card {
+    border-radius: 1.35rem;
+  }
+  .toast-banner {
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+    justify-content: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aurora-blob,
+  .vinyl-disc,
+  .soundwave-bar {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+  .bento-item {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
